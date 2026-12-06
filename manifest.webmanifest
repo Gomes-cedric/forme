@@ -1,0 +1,10 @@
+{
+  "name": "Forme",
+  "short_name": "Forme",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#111315",
+  "theme_color": "#111315",
+  "lang": "fr",
+  "icons": [{ "src": "icone.png", "sizes": "180x180", "type": "image/png" }]
+}

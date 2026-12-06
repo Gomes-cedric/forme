@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Forme">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#111315">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone.png">
+<title>Forme</title>
+<style>
+  :root {
+    --fond: #111315; --carte: #1b1e21; --carte2: #23272b; --trait: #2f3439;
+    --texte: #eef0f2; --doux: #9aa3ab; --accent: #ff7a1a; --ok: #3ccf7a; --alerte: #ff5a5a;
+    --rayon: 14px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--fond); color: var(--texte);
+    font: 16px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; }
+  body { padding: env(safe-area-inset-top) 0 calc(110px + env(safe-area-inset-bottom)); }
+  header { position: sticky; top: 0; z-index: 5; background: rgba(17,19,21,.92);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    padding: 12px 16px 10px; border-bottom: 1px solid var(--trait);
+    display: flex; align-items: center; gap: 10px; }
+  header h1 { font-size: 18px; margin: 0; flex: 1; min-width: 0; letter-spacing: -.01em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  main { padding: 14px 14px 0; max-width: 640px; margin: 0 auto; }
+  button { font: inherit; color: inherit; border: 0; cursor: pointer; }
+  .btn { background: var(--carte2); border-radius: 12px; padding: 12px 16px; font-weight: 600; }
+  .btn.accent { background: var(--accent); color: #1a0d00; }
+  .btn.ok { background: var(--ok); color: #04210f; }
+  .btn.large { width: 100%; padding: 16px; font-size: 17px; }
+  .btn.petit { padding: 8px 12px; font-size: 14px; }
+  .lien { background: none; color: var(--accent); padding: 6px 0; font-weight: 600; }
+  .carte { background: var(--carte); border-radius: var(--rayon); padding: 14px; margin-bottom: 12px; }
+  .doux { color: var(--doux); }
+  .petit { font-size: 13px; }
+  .cycle { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 14px; }
+  .cycle b { color: var(--doux); font-weight: 500; }
+  .phase { display: inline-block; background: rgba(255,122,26,.15); color: var(--accent);
+    border-radius: 99px; padding: 3px 10px; font-size: 13px; font-weight: 600; margin-top: 8px; }
+  .seance { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; }
+  .seance .jour { width: 52px; text-align: center; background: var(--carte2); border-radius: 10px; padding: 6px 0; }
+  .seance .jour div:first-child { font-size: 12px; color: var(--doux); text-transform: uppercase; }
+  .seance .jour div:last-child { font-size: 20px; font-weight: 700; }
+  .seance .titre { flex: 1; font-weight: 600; }
+  .etat { font-size: 13px; font-weight: 600; }
+  .etat.fait { color: var(--ok); }
+  h2 { font-size: 22px; margin: 4px 0 2px; letter-spacing: -.01em; }
+  h3 { font-size: 17px; margin: 0; }
+  .bloc-tete { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .machine { font-size: 13px; color: var(--doux); }
+  table { width: 100%; border-collapse: collapse; }
+  th { font-size: 12px; color: var(--doux); font-weight: 500; text-align: left; padding: 4px 4px; }
+  td { padding: 4px; vertical-align: middle; }
+  tr.fait td { opacity: .55; }
+  tr.fait td:last-child { opacity: 1; }
+  .num { width: 100%; min-width: 0; background: var(--carte2); color: var(--texte); border: 1px solid var(--trait);
+    border-radius: 10px; padding: 10px 6px; font: inherit; font-size: 17px; text-align: center; -moz-appearance: textfield; }
+  .num::placeholder { color: #66707a; }
+  .num:focus { outline: 2px solid var(--accent); border-color: transparent; }
+  .coche { width: 46px; height: 44px; border-radius: 12px; background: var(--carte2); font-size: 20px; }
+  .coche.on { background: var(--ok); color: #04210f; }
+  .lbl { font-size: 13px; color: var(--doux); white-space: nowrap; }
+  select { background: var(--carte2); color: var(--texte); border: 1px solid var(--trait); border-radius: 10px;
+    padding: 8px; font: inherit; font-size: 14px; max-width: 100%; }
+  textarea { width: 100%; background: var(--carte2); color: var(--texte); border: 1px solid var(--trait);
+    border-radius: 10px; padding: 10px; font: inherit; min-height: 70px; }
+  .echelle { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin: 6px 0 12px; }
+  .echelle.e5 { grid-template-columns: repeat(5, 1fr); }
+  .echelle.e7 { grid-template-columns: repeat(7, 1fr); margin: 4px 0 6px; }
+  .ra { font-size: 13px; margin-top: 6px; padding: 6px 8px; border-radius: 8px; background: rgba(60,207,122,.12); color: #bfeccf; }
+  .echelle button { background: var(--carte2); border-radius: 8px; padding: 10px 0; font-weight: 600; }
+  .echelle button.on { background: var(--accent); color: #1a0d00; }
+  .gros { font-size: 28px; font-weight: 700; letter-spacing: -.02em; }
+  .ligne { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .grille2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  /* Minuteur */
+  #minuteur { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: none;
+    background: #0b0c0d; border-top: 1px solid var(--trait);
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); }
+  #minuteur.actif { display: block; }
+  #minuteur .haut { display: flex; align-items: center; gap: 12px; }
+  #minuteur .temps { font-size: 44px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.02em; min-width: 120px; }
+  #minuteur .nom { flex: 1; }
+  #minuteur .nom div:first-child { font-weight: 700; }
+  #minuteur .barre { height: 5px; background: var(--carte2); border-radius: 3px; margin-top: 8px; overflow: hidden; }
+  #minuteur .barre div { height: 100%; background: var(--accent); width: 0; }
+  #minuteur.effort .temps { color: var(--accent); }
+  #minuteur.recup .temps { color: var(--ok); }
+  /* Diagnostic */
+  .diag li { list-style: none; padding: 3px 0; font-size: 14px; }
+  .diag ul { padding: 0; margin: 6px 0 0; }
+  .vert { color: var(--ok); } .rouge { color: var(--alerte); }
+  #avis { position: fixed; top: calc(70px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+    background: var(--carte2); border: 1px solid var(--trait); padding: 10px 16px; border-radius: 99px;
+    font-size: 14px; z-index: 20; display: none; max-width: 90vw; }
+.consigne-exo{font-size:13px;color:var(--doux,#9aa3ab);margin-top:3px;white-space:pre-line}
+</style>
+</head>
+<body>
+<header>
+  <button class="lien" id="retour" hidden>‹ Semaine</button>
+  <h1 id="titre">Séances</h1>
+  <label class="btn petit" for="fichier">Ouvrir…</label>
+  <input type="file" id="fichier" hidden>
+</header>
+<main id="vue"></main>
+<div id="minuteur">
+  <div class="haut">
+    <div class="temps" id="m-temps">0:00</div>
+    <div class="nom"><div id="m-nom"></div><div class="doux petit" id="m-info"></div></div>
+  </div>
+  <div class="barre"><div id="m-barre"></div></div>
+  <div class="ligne" style="margin-top:10px">
+    <button class="btn petit" id="m-plus">+15 s</button>
+    <button class="btn petit" id="m-pause">Pause</button>
+    <button class="btn petit" id="m-suivant">Passer</button>
+    <button class="btn petit" id="m-stop" style="margin-left:auto">Arrêter</button>
+  </div>
+</div>
+<div id="avis"></div>
+
+<script>
+'use strict';
+const CLE = 'seances-proto-v1';
+const JOURS = ['dim', 'lun', 'mar', 'mer', 'jeu', 'ven', 'sam'];
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt1 = n => (Math.round(n * 10) / 10).toLocaleString('fr-FR');
+
+// ---------- État ----------
+let S = { semaine: null, res: null, vue: 'liste' };
+try { const s = JSON.parse(localStorage.getItem(CLE)); if (s && s.semaine) S = s; } catch (e) {}
+function sauver() { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch (e) { avis('Enregistrement local impossible'); } }
+function resSeance(id) {
+  S.res.seances[id] ??= { saisies: {}, remplacements: {}, ressenti: {}, debut: null, fin: null };
+  return S.res.seances[id];
+}
+
+function avis(txt) {
+  const a = $('#avis'); a.textContent = txt; a.style.display = 'block';
+  clearTimeout(avis.t); avis.t = setTimeout(() => a.style.display = 'none', 2600);
+}
+
+// ---------- Ouverture du fichier de la semaine ----------
+$('#fichier').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (d.format !== 'entrainement-semaine') throw new Error('Ce n’est pas un fichier de semaine.');
+    if (S.semaine && S.semaine.semaine.id === d.semaine.id && Object.keys(S.res.seances).length) {
+      if (!confirm('Cette semaine est déjà ouverte avec des saisies. Garder les saisies et recharger le programme ?')) return;
+      S.semaine = d;
+    } else {
+      S = { semaine: d, res: { seances: {}, mesures: {} }, vue: 'liste' };
+    }
+    sauver(); afficher(); avis('Semaine ' + d.semaine.id + ' chargée');
+  } catch (err) { alert('Fichier illisible : ' + err.message); }
+});
+$('#retour').onclick = () => { S.vue = 'liste'; sauver(); afficher(); scrollTo(0, 0); };
+
+// ---------- Calculs ----------
+const vitesse = pct => S.semaine.reperes.vma_kmh * pct / 100;
+function exoCourant(sid, cle, exo) {
+  const r = resSeance(sid).remplacements[cle];
+  return r ? (exo.remplacements || []).find(x => x.id === r) || exo : exo;
+}
+
+// ---------- Vues ----------
+function afficher() {
+  const v = $('#vue');
+  $('#retour').hidden = S.vue === 'liste';
+  if (!S.semaine) { $('#titre').textContent = 'Séances'; v.innerHTML = vueAccueil(); brancherDiag(); return; }
+  if (S.vue === 'liste') { $('#titre').textContent = 'Semaine ' + S.semaine.semaine.id.split('-S')[1]; v.innerHTML = vueListe(); brancherDiag(); return; }
+  const se = S.semaine.seances.find(x => x.id === S.vue);
+  if (!se) { S.vue = 'liste'; return afficher(); }
+  $('#titre').textContent = se.titre;
+  v.innerHTML = vueSeance(se);
+}
+
+function vueAccueil() {
+  return `<div class="carte">
+    <h2>Aucune semaine ouverte</h2>
+    <p class="doux">Touchez <b>Ouvrir…</b> puis choisissez le fichier <code>semaine-….json</code>
+    dans iCloud Drive › Entraînement › Semaines.</p>
+    <label class="btn accent large" for="fichier" style="display:block;text-align:center">Ouvrir la semaine</label>
+  </div>` + vueDiag();
+}
+
+function vueListe() {
+  const d = S.semaine, c = d.cycle;
+  let h = `<div class="carte">
+    <div class="cycle">
+      <b>Macrocycle</b><span>${esc(c.macro)}</span>
+      <b>Mésocycle</b><span>${esc(c.meso)}</span>
+      <b>Microcycle</b><span>${esc(c.micro)}</span>
+    </div>
+    <span class="phase">${esc(c.phase)}</span>
+    <div class="doux petit" style="margin-top:8px">VMA ${fmt1(d.reperes.vma_kmh)} km/h · du ${dateCourte(d.semaine.debut)} au ${dateCourte(d.semaine.fin)}</div>
+  </div>`;
+  for (const se of d.seances) {
+    const r = S.res.seances[se.id], fait = r && r.fin;
+    const dt = new Date(se.jour + 'T12:00');
+    h += `<button class="carte seance" data-ouvrir="${esc(se.id)}">
+      <div class="jour"><div>${JOURS[dt.getDay()]}</div><div>${dt.getDate()}</div></div>
+      <div class="titre">${esc(se.titre)}<div class="doux petit">${esc(se.resume || '')}</div></div>
+      <div class="etat ${fait ? 'fait' : ''}">${fait ? '✓ faite' : r ? 'en cours' : ''}</div>
+    </button>`;
+  }
+  h += `<div class="carte">
+    <h3>Mesures de la semaine</h3>
+    <div class="grille2" style="margin-top:10px">
+      <label><span class="lbl">Poids (kg)</span><input class="num" inputmode="decimal" data-mesure="poids_kg" value="${esc(S.res.mesures.poids_kg)}"></label>
+      <label><span class="lbl">Tour de taille (cm)</span><input class="num" inputmode="decimal" data-mesure="taille_cm" value="${esc(S.res.mesures.taille_cm)}"></label>
+    </div>
+  </div>
+  <button class="btn accent large" id="exporter">Renvoyer les résultats</button>
+  <p class="doux petit" style="text-align:center">Enregistrez le fichier dans iCloud Drive › Entraînement › Résultats.</p>` + vueDiag();
+  return h;
+}
+
+function dateCourte(iso) { return new Date(iso + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }); }
+
+function vueSeance(se) {
+  const r = resSeance(se.id);
+  let h = `<div style="margin:2px 2px 12px"><span class="doux petit">${new Date(se.jour + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
+    ${se.consigne ? `<div class="doux petit" style="margin-top:4px">${esc(se.consigne)}</div>` : ''}</div>`;
+  const rs = r.ressenti;
+  h += `<div class="carte"><h3>État de forme avant la séance</h3>
+    <div class="doux petit">1 très très bon · 4 moyen · 7 très très mauvais</div>
+    ${[['courbatures', 'Courbatures'], ['sommeil_q', 'Sommeil'], ['fatigue', 'Fatigue'], ['stress', 'Stress']].map(([k, nom]) => `<div class="lbl" style="margin-top:8px">${nom}</div>
+    <div class="echelle e7">${[1,2,3,4,5,6,7].map(n => `<button data-ress="${k}" data-v="${n}" class="${rs[k] === n ? 'on' : ''}">${n}</button>`).join('')}</div>`).join('')}
+  </div>`;
+  se.blocs.forEach((b, bi) => { h += vueBloc(se, b, bi); });
+  h += `<div class="carte">
+    <h3>Ressenti de la séance</h3>
+    <div class="lbl" style="margin-top:10px">Difficulté (RPE 1 à 10)</div>
+    <div class="echelle">${[1,2,3,4,5,6,7,8,9,10].map(n => `<button data-ress="rpe" data-v="${n}" class="${rs.rpe === n ? 'on' : ''}">${n}</button>`).join('')}</div>
+    <label><span class="lbl">Sommeil la nuit précédente (heures)</span>
+      <input class="num" inputmode="decimal" data-ress-txt="sommeil_h" value="${esc(rs.sommeil_h)}" style="margin:6px 0 12px"></label>
+    <span class="lbl">Commentaire</span>
+    <textarea data-ress-txt="commentaire" placeholder="Douleur, machine occupée, sensations…">${esc(rs.commentaire)}</textarea>
+  </div>
+  <button class="btn ${r.fin ? '' : 'ok'} large" data-terminer="${esc(se.id)}">${r.fin ? 'Séance terminée ✓ (rouvrir)' : 'Terminer la séance'}</button>`;
+  return h;
+}
+
+function ligneSerie(sid, cle, presc, label) {
+  const s = resSeance(sid).saisies[cle] || {};
+  return `<tr class="${s.fait ? 'fait' : ''}">
+    <td class="lbl">${label}</td>
+    <td><input class="num" inputmode="decimal" data-k="${cle}" data-f="kg" placeholder="${presc.kg ?? '–'}" value="${esc(s.kg)}"></td>
+    <td><input class="num" inputmode="numeric" data-k="${cle}" data-f="reps" placeholder="${presc.reps ?? '–'}" value="${esc(s.reps)}"></td>
+    <td><input class="num" inputmode="decimal" data-k="${cle}" data-f="rpe" placeholder="${presc.rpe ?? '–'}" value="${esc(s.rpe)}"></td>
+    <td><button class="coche ${s.fait ? 'on' : ''}" data-coche="${cle}">✓</button></td>
+  </tr>`;
+}
+const tete = `<tr><th></th><th>kg</th><th>Rép.</th><th>RPE</th><th></th></tr>`;
+
+function choixRemplacement(sid, cle, exo) {
+  if (!exo.remplacements || !exo.remplacements.length) return '';
+  const cur = resSeance(sid).remplacements[cle] || '';
+  return `<select data-remplacer="${cle}">
+    <option value="">${esc(exo.nom)} (prévu)</option>
+    ${exo.remplacements.map(x => `<option value="${esc(x.id)}" ${cur === x.id ? 'selected' : ''}>↺ ${esc(x.nom)}</option>`).join('')}
+  </select>`;
+}
+
+function vueBloc(se, b, bi) {
+  const sid = se.id;
+  if (b.type === 'simple') {
+    const cle = `${bi}/0`, e = exoCourant(sid, cle, b.exercice);
+    return `<div class="carte">
+      <div class="bloc-tete"><h3>${b.titre ? esc(b.titre) + ' · ' : ''}${esc(e.nom)}</h3><span class="doux petit">repos ${b.repos_s} s</span></div>
+      <div class="machine">${esc(e.machine || '')}</div>
+      ${b.consigne ? `<div class="consigne-exo">${esc(b.consigne)}</div>` : ''}
+      ${b.ra ? `<div class="ra"><b>Pendant le repos</b> · ${esc(b.ra)}</div>` : ''}
+      <div style="margin:8px 0">${choixRemplacement(sid, cle, b.exercice)}</div>
+      <table>${tete}${(() => { let c = 0, t = 0; return b.series.map((p, i) => ligneSerie(sid, `${bi}/0/${i}`, p, p.chauffe ? 'É' + (++c) : 'S' + (++t))).join(''); })()}</table>
+    </div>`;
+  }
+  if (b.type === 'superset') {
+    let rows = '';
+    for (let t = 0; t < b.tours; t++) b.exercices.forEach((ex, ei) => {
+      const e = exoCourant(sid, `${bi}/${ei}`, ex);
+      rows += ligneSerie(sid, `${bi}/${ei}/${t}`, ex, `T${t + 1}·${String.fromCharCode(65 + ei)}`);
+    });
+    return `<div class="carte">
+      <div class="bloc-tete"><h3>${esc(b.titre || 'Superset')} × ${b.tours}</h3><span class="doux petit">${b.repos_exo_s ? `${b.repos_exo_s} s entre exercices · ` : ''}repos ${b.repos_s} s après chaque tour</span></div>
+      ${b.exercices.map((ex, ei) => { const e = exoCourant(sid, `${bi}/${ei}`, ex);
+        return `<div style="margin:6px 0"><b>${String.fromCharCode(65 + ei)}.</b> ${esc(e.nom)} <span class="machine">· ${esc(e.machine || '')}</span>
+        ${ex.consigne ? `<div class="consigne-exo">${esc(ex.consigne)}</div>` : ''}
+        <div style="margin-top:4px">${choixRemplacement(sid, `${bi}/${ei}`, ex)}</div></div>`; }).join('')}
+      <table style="margin-top:6px">${tete}${rows}</table>
+    </div>`;
+  }
+  if (b.type === 'emom') {
+    const s = resSeance(sid).saisies[`${bi}`] || {};
+    return `<div class="carte">
+      <div class="bloc-tete"><h3>EMOM ${b.minutes} min</h3></div>
+      <div>${b.reps} × ${esc(b.exercice.nom)}${b.exercice.kg ? ' à ' + b.exercice.kg + ' kg' : ''} au début de chaque minute.</div>
+      <div class="ligne" style="margin-top:10px">
+        <button class="btn accent" data-lancer="${bi}">▶ Lancer l’EMOM</button>
+        <label class="ligne"><span class="lbl">Minutes réussies</span>
+          <input class="num" style="width:70px" inputmode="numeric" data-k="${bi}" data-f="reussies" placeholder="${b.minutes}" value="${esc(s.reussies)}"></label>
+      </div>
+    </div>`;
+  }
+  if (b.type === 'consigne') {
+    const s = resSeance(sid).saisies[`${bi}`] || {};
+    return `<div class="carte">
+      <div class="bloc-tete"><h3>${esc(b.titre)}</h3><button class="coche ${s.fait ? 'on' : ''}" data-coche="${bi}">✓</button></div>
+      ${b.duree_min ? `<div class="doux petit">≈ ${b.duree_min} min</div>` : ''}
+      <div style="white-space:pre-line;margin-top:6px">${esc(b.texte)}</div>
+      ${b.resultat ? `<label style="display:block;margin-top:10px"><span class="lbl" style="white-space:normal">${esc(b.resultat)}</span>
+        <input class="num" style="text-align:left;margin-top:4px" data-k="${bi}" data-f="resultat" value="${esc(s.resultat)}"></label>` : ''}
+    </div>`;
+  }
+  if (b.type === 'amrap') {
+    const s = resSeance(sid).saisies[`${bi}`] || {};
+    return `<div class="carte">
+      <div class="bloc-tete"><h3>AMRAP ${b.minutes} min</h3></div>
+      <div>Le plus de tours possible : ${b.reps} × ${esc(b.exercice.nom)}${b.kg ? ' à ' + b.kg + ' kg' : ''}.</div>
+      <div class="ligne" style="margin-top:10px">
+        <button class="btn accent" data-lancer="${bi}">▶ Lancer l’AMRAP</button>
+        <label class="ligne"><span class="lbl">Tours faits</span>
+          <input class="num" style="width:70px" inputmode="numeric" data-k="${bi}" data-f="tours" value="${esc(s.tours)}"></label>
+      </div>
+    </div>`;
+  }
+  if (b.type === 'tabata') {
+    const s = resSeance(sid).saisies[`${bi}`] || {};
+    return `<div class="carte">
+      <div class="bloc-tete"><h3>${esc(b.titre || 'Tabata')} ${b.tours} × ${b.effort_s}/${b.recup_s}</h3></div>
+      <div>${esc(b.exercice.nom)} · ${b.effort_s} s d’effort, ${b.recup_s} s de récupération</div>
+      ${b.consigne ? `<div class="consigne-exo">${esc(b.consigne)}</div>` : ''}
+      <div class="ligne" style="margin-top:10px">
+        <button class="btn accent" data-lancer="${bi}">▶ Lancer le minuteur</button>
+        <label class="ligne"><span class="lbl">Tours faits</span>
+          <input class="num" style="width:70px" inputmode="numeric" data-k="${bi}" data-f="faites" placeholder="${b.tours}" value="${esc(s.faites)}"></label>
+      </div>
+    </div>`;
+  }
+  if (b.type === 'continu') {
+    const s = resSeance(sid).saisies[`${bi}`] || {};
+    return `<div class="carte">
+      <div class="bloc-tete"><h3>${esc(b.nom)}</h3><button class="coche ${s.fait ? 'on' : ''}" data-coche="${bi}">✓</button></div>
+      ${b.pct_vma ? `<div class="gros">${fmt1(vitesse(b.pct_vma))} <span class="doux" style="font-size:16px">km/h</span></div>
+      <div class="doux petit">${b.duree_min} min à ${b.pct_vma} % VMA · ${esc(b.machine || '')}</div>`
+      : `<div class="gros">${b.duree_min} <span class="doux" style="font-size:16px">min</span></div><div class="doux petit">${esc(b.machine || '')}</div>`}
+      ${b.consigne ? `<div class="consigne-exo">${esc(b.consigne)}</div>` : ''}
+    </div>`;
+  }
+  if (b.type === 'fractionne') {
+    const s = resSeance(sid).saisies[`${bi}`] || {};
+    return `<div class="carte">
+      <div class="bloc-tete"><h3>Fractionné ${b.repetitions} × ${b.effort_s}/${b.recup_s}</h3></div>
+      <div class="grille2">
+        <div><div class="lbl">Effort ${b.effort_s} s · ${b.pct_vma} %</div><div class="gros" style="color:var(--accent)">${fmt1(vitesse(b.pct_vma))} km/h</div></div>
+        <div><div class="lbl">Récup ${b.recup_s} s · ${b.recup_pct_vma} %</div><div class="gros" style="color:var(--ok)">${fmt1(vitesse(b.recup_pct_vma))} km/h</div></div>
+      </div>
+      <div class="ligne" style="margin-top:10px">
+        <button class="btn accent" data-lancer="${bi}">▶ Lancer le minuteur</button>
+        <label class="ligne"><span class="lbl">Répétitions faites</span>
+          <input class="num" style="width:70px" inputmode="numeric" data-k="${bi}" data-f="faites" placeholder="${b.repetitions}" value="${esc(s.faites)}"></label>
+      </div>
+    </div>`;
+  }
+  return `<div class="carte doux">Bloc inconnu : ${esc(b.type)}</div>`;
+}
+
+// ---------- Interactions (délégation) ----------
+$('#vue').addEventListener('click', e => {
+  debloquerSon();
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.ouvrir) { S.vue = t.dataset.ouvrir; const r = resSeance(S.vue); r.debut ??= new Date().toISOString(); sauver(); afficher(); scrollTo(0, 0); return; }
+  if (t.id === 'exporter') return exporter();
+  if (t.id === 'diag-test-son') { bip(880, .15); setTimeout(() => bip(1320, .25), 200); return; }
+  if (t.id === 'oublier') { if (confirm('Effacer la semaine et toutes les saisies de ce téléphone ?')) { localStorage.removeItem(CLE); S = { semaine: null, res: null, vue: 'liste' }; afficher(); } return; }
+  const se = S.semaine && S.semaine.seances.find(x => x.id === S.vue);
+  if (t.dataset.coche !== undefined) {
+    const r = resSeance(se.id), cle = t.dataset.coche, parts = cle.split('/').map(Number);
+    const s = r.saisies[cle] ??= {};
+    s.fait = !s.fait;
+    const b = se.blocs[parts[0]];
+    if (s.fait && parts.length === 3) {
+      // Reprendre la prescription si rien n'a été saisi
+      const p = b.type === 'simple' ? b.series[parts[2]] : b.exercices[parts[1]];
+      for (const f of ['kg', 'reps', 'rpe']) if (s[f] === undefined || s[f] === '') s[f] = p[f] ?? '';
+      const finTour = b.type === 'simple' || parts[1] === b.exercices.length - 1;
+      const dernier = b.type === 'simple' ? parts[2] === b.series.length - 1 : parts[2] === b.tours - 1;
+      if (finTour && !dernier) lancer([{ nom: 'Repos', dur: b.repos_s, classe: 'recup', info: 'Prochaine série' }]);
+    }
+    sauver(); afficher(); return;
+  }
+  if (t.dataset.ress) { const r = resSeance(se.id); r.ressenti[t.dataset.ress] = Number(t.dataset.v); sauver(); afficher(); return; }
+  if (t.dataset.terminer) { const r = resSeance(se.id); r.fin = r.fin ? null : new Date().toISOString(); sauver(); if (r.fin) { S.vue = 'liste'; sauver(); avis('Séance enregistrée'); } afficher(); scrollTo(0, 0); return; }
+  if (t.dataset.lancer !== undefined) {
+    const b = se.blocs[Number(t.dataset.lancer)];
+    if (b.type === 'emom') lancer(Array.from({ length: b.minutes }, (_, i) => ({ nom: `Minute ${i + 1}/${b.minutes}`, dur: 60, classe: 'effort', info: `${b.reps} × ${b.exercice.nom}` })), true);
+    if (b.type === 'amrap') lancer([{ nom: 'Départ dans', dur: 10, classe: 'recup', info: '' }, { nom: 'AMRAP', dur: b.minutes * 60, classe: 'effort', info: `${b.reps} × ${b.exercice.nom}` }], true);
+    if (b.type === 'tabata') {
+      const ph = [{ nom: 'Départ dans', dur: 10, classe: 'recup', info: b.exercice.nom }];
+      for (let i = 0; i < b.tours; i++) {
+        ph.push({ nom: `Effort ${i + 1}/${b.tours}`, dur: b.effort_s, classe: 'effort', info: b.exercice.nom });
+        if (i < b.tours - 1) ph.push({ nom: 'Repos', dur: b.recup_s, classe: 'recup', info: '' });
+      }
+      lancer(ph, true);
+    }
+    if (b.type === 'fractionne') {
+      const ph = [];
+      for (let i = 0; i < b.repetitions; i++) {
+        ph.push({ nom: `Effort ${i + 1}/${b.repetitions}`, dur: b.effort_s, classe: 'effort', info: fmt1(vitesse(b.pct_vma)) + ' km/h' });
+        if (i < b.repetitions - 1) ph.push({ nom: 'Récupération', dur: b.recup_s, classe: 'recup', info: fmt1(vitesse(b.recup_pct_vma)) + ' km/h' });
+      }
+      lancer([{ nom: 'Départ dans', dur: 10, classe: 'recup', info: 'Réglez le tapis' }, ...ph], true);
+    }
+  }
+});
+
+$('#vue').addEventListener('change', e => {
+  const t = e.target, se = S.semaine && S.semaine.seances.find(x => x.id === S.vue);
+  if (t.dataset.mesure) { S.res.mesures[t.dataset.mesure] = t.value.replace(',', '.'); sauver(); return; }
+  if (!se) return;
+  const r = resSeance(se.id);
+  if (t.dataset.k !== undefined) { (r.saisies[t.dataset.k] ??= {})[t.dataset.f] = t.value.replace(',', '.'); sauver(); }
+  if (t.dataset.remplacer !== undefined) { if (t.value) r.remplacements[t.dataset.remplacer] = t.value; else delete r.remplacements[t.dataset.remplacer]; sauver(); afficher(); }
+  if (t.dataset.ressTxt) { r.ressenti[t.dataset.ressTxt] = t.value; sauver(); }
+});
+
+// ---------- Minuteur (fondé sur l'heure, résiste à la mise en veille) ----------
+let M = null, verrou = null;
+function lancer(phases, bipDebut) {
+  M = { phases, i: 0, fin: Date.now() + phases[0].dur * 1000, pause: null, avert: -1 };
+  $('#minuteur').classList.add('actif');
+  if (bipDebut) bip(1000, .2);
+  garderEcran(true);
+  tic();
+}
+function phaseSuivante() {
+  M.i++;
+  if (M.i >= M.phases.length) { bip(660, .2); setTimeout(() => bip(880, .2), 250); setTimeout(() => bip(1320, .4), 500); arreter(); avis('Terminé'); return; }
+  M.fin = Date.now() + M.phases[M.i].dur * 1000; M.avert = -1;
+  bip(M.phases[M.i].classe === 'effort' ? 1320 : 660, .35);
+}
+function arreter() { M = null; $('#minuteur').classList.remove('actif'); garderEcran(false); }
+function tic() {
+  if (!M) return;
+  const p = M.phases[M.i];
+  const reste = M.pause !== null ? M.pause : Math.max(0, M.fin - Date.now());
+  const s = Math.ceil(reste / 1000);
+  if (M.pause === null && s <= 3 && s > 0 && M.avert !== s) { M.avert = s; bip(880, .08); }
+  if (M.pause === null && reste <= 0) { phaseSuivante(); if (!M) return; }
+  const q = M.phases[M.i], r2 = M.pause !== null ? M.pause : Math.max(0, M.fin - Date.now()), s2 = Math.ceil(r2 / 1000);
+  $('#m-temps').textContent = Math.floor(s2 / 60) + ':' + String(s2 % 60).padStart(2, '0');
+  $('#m-nom').textContent = q.nom; $('#m-info').textContent = q.info || '';
+  $('#m-barre').style.width = (100 - r2 / (q.dur * 10)) + '%';
+  $('#minuteur').className = 'actif ' + q.classe;
+  $('#m-pause').textContent = M.pause !== null ? 'Reprendre' : 'Pause';
+}
+setInterval(tic, 200);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { tic(); if (M) garderEcran(true); } });
+$('#m-plus').onclick = () => { if (!M) return; if (M.pause !== null) M.pause += 15000; else M.fin += 15000; M.phases[M.i].dur += 15; tic(); };
+$('#m-pause').onclick = () => { if (!M) return; if (M.pause === null) M.pause = Math.max(0, M.fin - Date.now()); else { M.fin = Date.now() + M.pause; M.pause = null; } tic(); };
+$('#m-suivant').onclick = () => { if (M) { phaseSuivante(); tic(); } };
+$('#m-stop').onclick = arreter;
+
+async function garderEcran(oui) {
+  try {
+    if (oui && 'wakeLock' in navigator && !verrou) { verrou = await navigator.wakeLock.request('screen'); verrou.addEventListener('release', () => verrou = null); }
+    if (!oui && verrou) { await verrou.release(); verrou = null; }
+  } catch (e) {}
+}
+
+// ---------- Son ----------
+let audio = null;
+function debloquerSon() {
+  if (audio) { if (audio.state === 'suspended') audio.resume(); return; }
+  try { audio = new (window.AudioContext || window.webkitAudioContext)(); const o = audio.createOscillator(), g = audio.createGain(); g.gain.value = 0; o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + .01); } catch (e) {}
+}
+document.addEventListener('touchend', debloquerSon, { passive: true });
+function bip(freq, dur) {
+  if (!audio) return;
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+  o.frequency.value = freq; o.type = 'square';
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.25, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + dur + .02);
+}
+
+// ---------- Renvoi des résultats ----------
+async function exporter() {
+  const id = S.semaine.semaine.id;
+  const sortie = {
+    format: 'entrainement-resultats', version: 1, semaine: id,
+    exporte_le: new Date().toISOString(),
+    seances: S.res.seances, mesures: S.res.mesures, diagnostic: diagnostic(),
+  };
+  const nom = `resultats-${id}.json`;
+  const texte = JSON.stringify(sortie, null, 2);
+  const blob = new Blob([texte], { type: 'application/json' });
+  try {
+    const f = new File([blob], nom, { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return; }
+  } catch (e) { if (e.name === 'AbortError') return; }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = nom; document.body.appendChild(a); a.click(); a.remove();
+  avis('Fichier téléchargé : ouvrez les Téléchargements et déplacez-le dans Résultats');
+}
+
+// ---------- Diagnostic (ce que ce téléphone permet) ----------
+function diagnostic() {
+  let partageFichier = false;
+  try { partageFichier = !!(navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.json', { type: 'application/json' })] })); } catch (e) {}
+  let stockage = false; try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); stockage = true; } catch (e) {}
+  return {
+    adresse: location.protocol + '//' + location.host,
+    contexte_securise: window.isSecureContext,
+    stockage_local: stockage,
+    partage_de_fichier: partageFichier,
+    hors_ligne_possible: 'serviceWorker' in navigator && window.isSecureContext,
+    ecran_allume: 'wakeLock' in navigator,
+    installe_ecran_accueil: matchMedia('(display-mode: standalone)').matches || navigator.standalone === true,
+    navigateur: navigator.userAgent,
+  };
+}
+function vueDiag() {
+  const d = diagnostic();
+  const l = (ok, txt, si) => `<li><span class="${ok ? 'vert' : 'rouge'}">${ok ? '✓' : '✗'}</span> ${txt}${!ok && si ? ` <span class="doux petit">— ${si}</span>` : ''}</li>`;
+  return `<details class="carte diag"${S.semaine ? '' : ' open'}>
+    <summary><b>Diagnostic du prototype</b></summary>
+    <ul>
+      ${l(d.stockage_local, 'Les saisies restent sur le téléphone')}
+      ${l(d.contexte_securise, 'Connexion sécurisée (https)', 'normal en test sur le réseau local')}
+      ${l(d.partage_de_fichier, 'Renvoi par le menu Partager', 'à défaut : téléchargement')}
+      ${l(d.hors_ligne_possible, 'Fonctionne sans réseau', 'demande https')}
+      ${l(d.ecran_allume, 'Écran gardé allumé pendant le minuteur')}
+      ${l(d.installe_ecran_accueil, 'Ouverte depuis l’écran d’accueil', 'Partager › Sur l’écran d’accueil')}
+    </ul>
+    <div class="ligne" style="margin-top:8px">
+      <button class="btn petit" id="diag-test-son">Tester le son</button>
+      ${S.semaine ? '<button class="btn petit" id="oublier">Effacer la semaine</button>' : ''}
+    </div>
+  </details>`;
+}
+function brancherDiag() {}
+
+if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
+afficher();
+</script>
+</body>
+</html>
